@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><title>Palotaépítő</title>
+<meta name="description" content="Palotaépítő társasjáték robotok ellen vagy a családdal, egy telefonon.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0e3a3d">
+<meta name="apple-mobile-web-app-title" content="Palotaépítő">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head><body>
+<div id="app"><div id="top"></div>
+<div id="land"></div>
+<div id="desk"><div id="shop"></div><div class="line"><span>Felvehető pénz</span><div id="coins" class="cards"></div></div>
+<div class="line"><span id="hl"></span><div id="hand" class="cards"></div></div>
+<button id="msg" aria-live="polite" aria-label="Üzenet, koppintásra napló"></button><div id="act"></div></div></div>
+<dialog id="dlg"></dialog>
+<script src="config.js"></script>
+<script src="mqtt.min.js"></script>
+<script src="net.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script></body></html>
