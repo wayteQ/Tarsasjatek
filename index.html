@@ -1,25 +1,34 @@
 <!DOCTYPE html>
-<html lang="hu"><head><meta charset="utf-8"><title>Palotaépítő</title>
-<meta name="description" content="Palotaépítő társasjáték robotok ellen vagy a családdal, egy telefonon.">
+<html lang="hu"><head><meta charset="utf-8"><title>Társasjátékok</title>
+<meta name="description" content="Válassz játékot: Palotaépítő vagy Metróépítő.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@600;700&family=Alegreya+Sans:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<script>if(/^#[A-Za-z]{6}$/.test(location.hash))location.replace('palota/index.html'+location.hash) // régi meghívó linkek</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;700&family=Grenze:wght@700&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#0e3a3d">
-<meta name="apple-mobile-web-app-title" content="Palotaépítő">
+<meta name="theme-color" content="#f4efe3">
+<meta name="apple-mobile-web-app-title" content="Társasjátékok">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head><body>
-<div id="app"><div id="top"></div>
-<div id="land"></div>
-<div id="desk"><div id="shop"></div><div class="line"><span>Felvehető pénz</span><div id="coins" class="cards"></div></div>
-<div class="line"><span id="hl"></span><div id="hand" class="cards"></div></div>
-<button id="msg" aria-live="polite" aria-label="Üzenet, koppintásra napló"></button><div id="act"></div></div></div>
-<dialog id="dlg"></dialog>
-<script src="config.js"></script>
-<script src="mqtt.min.js"></script>
-<script src="net.js"></script>
-<script src="engine.js"></script>
-<script src="game.js"></script></body></html>
+<style>
+*{box-sizing:border-box}html{height:100%}body{margin:0;min-height:100%;background:#f4efe3;color:#20242e;font:500 17px/1.35 Barlow,"Segoe UI",Arial,sans-serif;padding:16px;display:grid;align-content:center}
+main{width:100%;max-width:860px;margin:auto}h1{font-size:26px;margin:0 0 12px;font-weight:700}
+.g{display:grid;gap:16px}@media(min-width:680px){.g{grid-template-columns:1fr 1fr}}
+a{display:block;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none}a:focus-visible{outline:4px solid #e0218a;outline-offset:3px}
+a svg{display:block;width:100%;height:112px}a div{padding:10px 18px 14px}h2{margin:0;font-size:36px;line-height:1.05}p{margin:6px 0 0}.s{margin-top:10px;font-weight:700}
+#pal{background:#0e3a3d}#pal h2{font-family:Grenze,Georgia,serif}#pal .s{color:#ffc93d}
+#met{background:#12295a}#met h2{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif}#met .s{color:#ffc400}
+@media(min-width:680px){a svg{height:210px}}
+</style></head><body><main>
+<h1>Mivel játsszunk?</h1>
+<div class="g">
+<a id="pal" href="palota/index.html"><svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h320v170H0z" fill="#dcbd7c"/><circle cx="262" cy="42" r="20" fill="#f7e8c4"/><path d="M0 138h320v32H0z" fill="#c9a869"/><path d="M52 138V78h36v60zM232 138V78h36v60z" fill="#a57ad2"/><path d="M74 138V78h14v60zM254 138V78h14v60z" fill="#6a3b9c"/><path d="M46 78V62h10v8h8v-8h12v8h8v-8h10v16zM226 78V62h10v8h8v-8h12v8h8v-8h10v16z" fill="#8a56be"/><path d="M88 138V92h144v46z" fill="#fffdf8"/><path d="M118 92q4-42 42-48 38 6 42 48z" fill="#2f74c9"/><path d="M160 44q38 6 42 48h-26q2-30-16-48z" fill="#1d4f94"/><path d="M158 28h4v18h-4z" fill="#1d4f94"/><path d="M146 138v-22a14 14 0 0 1 28 0v22zM100 138v-16a8 8 0 0 1 16 0v16zM204 138v-16a8 8 0 0 1 16 0v16z" fill="#7c2418"/><path d="M0 138h320v14H0z" fill="#a5432a"/><path d="M6 141h26v5H6zm44 0h26v5H50zm44 0h26v5H94zm44 0h26v5h-26zm44 0h26v5h-26zm44 0h26v5h-26zm44 0h26v5h-26zm44 0h12v5h-12z" fill="#e58a5e"/></svg>
+<div><h2>Palotaépítő</h2><p>Gyűjts pénzt, vegyél épületeket, és keríts fallal minél nagyobb palotát.</p><p>1–5 játékos, robotokkal is</p><p class="s" id="s1" hidden>Van félbehagyott partid</p></div></a>
+<a id="met" href="metro/index.html"><svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h320v170H0z" fill="#fffdf6"/><path d="M0 0v170M64 0v170M128 0v170M192 0v170M256 0v170M320 0v170M0 21h320M0 85h320M0 149h320" stroke="#d5dae3" stroke-width="2"/><g fill="none" stroke-linejoin="round"><g stroke="#161d2e" stroke-width="17"><path id="a" d="M-10 64H84q22 0 22 22v20q0 22 22 22h62q24 0 24-24V-10"/></g><path d="M-10 64H84q22 0 22 22v20q0 22 22 22h62q24 0 24-24V-10" stroke="#ffc400" stroke-width="11"/><path d="M42-10v96q0 42 42 42h2q63 0 63-60 0-46 44-46h140" stroke="#161d2e" stroke-width="17"/><path d="M42-10v96q0 42 42 42h2q63 0 63-60 0-46 44-46h140" stroke="#1f6fd6" stroke-width="11"/><path d="M106-10v38q0 36 36 36h92q44 0 44 44v80" stroke="#161d2e" stroke-width="17"/><path d="M106-10v38q0 36 36 36h92q44 0 44 44v80" stroke="#f0641a" stroke-width="11"/></g><g fill="#fff" stroke="#161d2e" stroke-width="5"><circle cx="42" cy="64" r="10"/><circle cx="214" cy="64" r="10"/><circle cx="149" cy="64" r="10"/></g></svg>
+<div><h2>Metróépítő</h2><p>Vezesd minél hosszabb úton a vonalaidat, és vágd rövidre a többiekét.</p><p>1–6 játékos, robotokkal is</p><p class="s" id="s2" hidden>Van félbehagyott partid</p></div></a>
+</div></main>
+<script>
+for(const [key,id] of [['palota-1','s1'],['metro-1','s2']])try{const g=JSON.parse(localStorage.getItem(key))?.G;if(g&&g.phase!=='over')document.getElementById(id).hidden=false}catch{}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

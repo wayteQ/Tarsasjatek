@@ -1,0 +1,33 @@
+TÁRSASJÁTÉKOK - Palotaépítő és Metróépítő egy helyen
+
+Mappák
+  index.html     játékválasztó kezdőlap, ezt kell megnyitni
+  palota/        Palotaépítő
+  metro/         Metróépítő
+  kozos/         amit mindkét játék használ: online kapcsolat (net.js), közvetítők címe (config.js),
+                 MQTT.js könyvtár (mqtt.min.js, MIT licenc, github.com/mqttjs/MQTT.js)
+  manifest.webmanifest, sw.js, icon-*.png   telefonra telepítés és internet nélküli játék
+
+  Egy játék mappájában: index.html a váz, style.css a kinézet, engine.js a szabályok és a robotok,
+  game.js a kezelőfelület. A két játék nem nyúl egymás fájljaihoz.
+
+Feltöltés
+  A mappa teljes tartalmát ugyanarra a https címre tedd, ahol eddig a Palotaépítő volt.
+  A gyökérből a régi engine.js, game.js, net.js, config.js, mqtt.min.js és style.css törölhető.
+  Ha a config.js-be saját közvetítőt írtál, másold át a kozos/config.js fájlba.
+  Ha a cím nem változik, a félbehagyott parti és az eredmények megmaradnak,
+  és a régi meghívó linkek is a Palotaépítőt nyitják meg.
+
+Közvetlen linkek
+  .../palota/   és   .../metro/
+
+Telefonra
+  iPhone: Safariban megnyitni, Megosztás, Főképernyőhöz adás
+  Android: Chrome-ban megnyitni, menü, Hozzáadás a kezdőképernyőhöz
+
+Online játék
+  Kezdőképernyő, Online, név, majd "Új szobát nyitok". A többiek a hatbetűs kóddal vagy a meghívó
+  linkkel lépnek be. Robotokkal együtt a Palotaépítőben legfeljebb 5, a Metróépítőben 6 játékos.
+  Csak https címről működik, a számítógépről megnyitott fájlból nem.
+  Az állás titkosítva megy két ingyenes, nyilvános tesztközvetítőn át (EMQX, HiveMQ).
+  Ezekre nincs garancia. Saját közvetítő a kozos/config.js fájlban adható meg.
