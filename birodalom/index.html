@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><title>Birodalomépítő</title>
+<meta name="description" content="Birodalomépítő kártyajáték családi módban vagy online, 2–6 játékosnak.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@700;800&family=Alegreya+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../kozos/kozos.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#4a1526">
+<meta name="apple-mobile-web-app-title" content="Birodalomépítő">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+</head><body>
+<div id="app"><div id="top"></div>
+<div id="land"></div>
+<div id="desk"><div id="stat"></div><div id="play"></div><div id="hand"></div>
+<button id="msg" aria-live="polite" aria-label="Üzenet, koppintásra napló"></button><div id="act"></div></div></div>
+<dialog id="dlg"></dialog>
+<script>window.GAME_ID='birodalomepito'</script>
+<script src="../kozos/config.js"></script>
+<script src="../kozos/mqtt.min.js"></script>
+<script src="../kozos/net.js"></script>
+<script src="../kozos/room.js"></script>
+<script src="../kozos/jelzes.js"></script>
+<script src="engine.js"></script>
+<script src="rajzok.js"></script>
+<script src="game.js"></script></body></html>

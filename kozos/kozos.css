@@ -1,0 +1,9 @@
+/* Amit minden játék használ: „Te jössz” jelzés, visszavágó lista, figyelmeztetések */
+#jel{position:fixed;left:50%;top:70px;z-index:20;transform:translate(-50%,-160px);padding:12px 26px;border-radius:14px;background:#ffc93d;color:#1d1410;font-size:26px;font-weight:800;box-shadow:0 6px 22px #0007;pointer-events:none;white-space:nowrap}
+#jel.be{animation:jel 1.7s ease-out}@keyframes jel{0%{transform:translate(-50%,-160px)}14%,78%{transform:translate(-50%,0)}100%{transform:translate(-50%,-160px)}}
+.enyem #desk{box-shadow:0 0 0 3px #ffc93d inset;border-radius:12px;animation:enyem 1s ease-in-out 3}@keyframes enyem{50%{box-shadow:0 0 0 7px #ffc93d inset}}
+@media(prefers-reduced-motion:reduce){#jel.be{animation:none!important;transform:translate(-50%,0)}}
+.mini{font-size:14px;opacity:.8}
+.fact{display:flex;gap:10px;align-items:baseline;margin:0!important;padding:7px 0;border-bottom:1px solid #0002}.fact b{flex:none;width:42%}
+.mem .ok{background:#2f9150}.mem .off{background:#b3261e}
+#regi{position:fixed;left:8px;right:8px;bottom:8px;z-index:15;margin:auto;max-width:520px;padding:10px 14px;border-radius:12px;background:#fff3cd;color:#3b2a00;font-size:15px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 18px #0007}#regi button{flex:none;min-height:44px;padding:0 14px;border-radius:9px;background:#3b2a00;color:#fff;font-weight:700}#regi span{flex:1}
