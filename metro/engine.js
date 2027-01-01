@@ -81,7 +81,7 @@ function place(G,id,k,r=0){
   if(G.drawn)G.drawn=null;else{p.hand=p.hand.filter(x=>x.id!==id);if(G.bag.length)p.hand.push(G.bag.pop())}
   if(!done.length)say(G,me,'lerakott egy lapkát');
   for(const d of done){G.fin[d.s]={v:d.v,n:d.n,mid:d.mid,by:me};G.p[d.i].score+=d.v;
-    say(G,me,`${d.i===me?'befejezte a saját vonalát':`lezárta ${G.p[d.i].name} vonalát`} (${d.s}. ${NAMES[d.s]}): ${d.v} pont${d.mid?', duplán':''}`)}
+    say(G,me,`${d.i===me?'befejezte a saját vonalát':G.p[d.i].name==='Te'?'lezárta a vonaladat':`lezárta ${G.p[d.i].name} vonalát`} (${d.s}. ${NAMES[d.s]}): ${d.v} pont${d.mid?', duplán':''}`)}
   (G.hist=G.hist||[]).push(G.p.map(p=>p.score)); // pontállás lépésenként, a visszatekintéshez
   for(let i=1;i<=G.p.length;i++){const j=(me+i)%G.p.length;if(G.p[j].hand.length){G.turn=j;return true}}
   G.phase='over';return true;

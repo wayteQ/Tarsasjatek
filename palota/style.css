@@ -1,6 +1,6 @@
 :root{color-scheme:dark;--bg:#0e3a3d;--deep:#092a2d;--ink:#fdf4dc;--soft:#b9d0c6;--sand:#dcbd7c;--pave:#f7e8c4;--dark:#2c1a12;--gold:#ffc93d;--wall:#a5432a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.3 "Alegreya Sans","Segoe UI",Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.3 "Alegreya Sans","Segoe UI",Arial,sans-serif;font-variant-numeric:lining-nums;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:1px}svg{display:block}p,h1,h2{margin:0}[hidden]{display:none!important}
 h1,h2{font-family:Grenze,Georgia,serif;line-height:1.05;font-weight:700}
@@ -16,7 +16,7 @@ h1,h2{font-family:Grenze,Georgia,serif;line-height:1.05;font-weight:700}
 #res button{width:48px;height:48px;border-radius:6px;overflow:hidden;border:3px solid var(--dark);flex:none}#res .on{border-color:#fff}
 [data-k]{cursor:pointer}
 #desk{padding:6px 8px 8px;display:grid;gap:6px}
-@media(min-width:760px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}#top{grid-column:1/3}#desk{align-content:center;gap:12px;padding:16px}}
+@media(min-width:760px) and (orientation:landscape){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}#top{grid-column:1/3}#desk{align-content:center;gap:12px;padding:16px}}
 #shop{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #shop button{background:var(--deep);border-radius:10px;overflow:hidden;border:3px solid var(--deep);height:98px;font-size:14px;line-height:1.1;display:flex;flex-direction:column}
 #shop i{font-style:normal;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:18px;height:23px;flex:none;background:var(--c);color:var(--t)}
@@ -52,3 +52,12 @@ dialog table{width:100%;border-collapse:collapse;font-size:15px}dialog td,dialog
 #o-code{text-transform:uppercase;letter-spacing:.2em;text-align:center;font-size:24px}
 .mem{display:flex;align-items:center;gap:10px;font-size:19px;padding:9px 0;border-bottom:1px solid #2c1a1233}.mem i{width:12px;height:12px;border-radius:50%;background:#b9a98c;flex:none}.mem .up{background:#2f9150}.mem small{margin-left:auto}
 .err{color:#8c2415;font-weight:700}
+
+/* iPad állva */
+@media(orientation:portrait) and (min-width:600px){#top{gap:8px;padding:12px 14px}#top button{min-height:70px;font-size:20px}#top button b{font-size:29px}#top #menu{flex-basis:92px}#info{font-size:19px;height:32px;padding:6px 16px 0}#res{font-size:18px}#res button{width:80px;height:80px}#desk{padding:14px 16px 20px;gap:12px}#shop{gap:12px}#shop button{height:168px;border-radius:14px;font-size:19px}#shop i{height:36px;font-size:26px}#shop svg.tile{width:96px;height:96px;margin:5px auto 1px}#shop small{font-size:18px}.line{grid-template-columns:104px minmax(0,1fr);font-size:19px}.cards{height:88px;gap:9px}.card{width:72px;height:80px;font-size:35px;border-radius:10px}.cur{width:19px;height:19px}.bt{width:80px;height:80px}#msg{height:88px;font-size:22px}#msg small{font-size:18px}#act{height:68px;gap:12px}.go,.alt{min-height:68px;font-size:24px}.alt{font-size:21px}}
+/* iPad fekve */
+@media(orientation:landscape) and (min-width:1000px) and (min-height:600px){#app{grid-template-columns:minmax(0,1fr) minmax(380px,34vw)}#top button{min-height:58px;font-size:18px}#top button b{font-size:25px}#top #menu{flex-basis:84px}#info{font-size:17px;height:28px}#res button{width:68px;height:68px}#shop button{height:138px;font-size:17px}#shop i{height:30px;font-size:22px}#shop svg.tile{width:78px;height:78px}#shop small{font-size:16px}.line{grid-template-columns:84px minmax(0,1fr);font-size:17px}.cards{height:72px}.card{width:58px;height:64px;font-size:29px}.cur{width:16px;height:16px}.bt{width:66px;height:66px}#msg{height:92px;font-size:20px}#msg small{font-size:16px}#act{height:60px}.go,.alt{min-height:60px;font-size:21px}}
+/* iPhone fekve */
+@media(orientation:landscape) and (max-height:480px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 350px}#top{grid-column:1/3;padding:3px 8px}#top button{min-height:38px;font-size:13px}#top button b{font-size:17px}#desk{align-content:center;gap:4px;padding:4px 8px}#shop button{height:74px;flex-direction:column}#shop i{height:19px;font-size:15px}#shop svg.tile{width:34px;height:34px;margin:1px auto 0}#shop small{font-size:12px}.cards{height:43px;padding-top:3px}.card{width:36px;height:39px;font-size:18px;gap:1px}.cur{width:9px;height:9px}.bt{width:38px;height:38px}#msg{height:38px;font-size:14px;line-height:1.1}#msg small{font-size:12px;-webkit-line-clamp:1}#act{height:42px}.go,.alt{min-height:42px;font-size:16px}#res button{width:42px;height:42px}}
+/* Alacsony telefon állva */
+@media(orientation:portrait) and (max-height:600px){#shop button{height:84px}#shop svg.tile{width:40px;height:40px;margin:2px auto 0}#msg{height:44px}#msg small{-webkit-line-clamp:1}#desk{gap:4px;padding:4px 8px}}

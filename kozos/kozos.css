@@ -1,3 +1,7 @@
+/* Teljes képernyő iPhone-on és iPaden: a tartalom elkerüli a kamerát és az alsó sávot */
+html{-webkit-text-size-adjust:100%}body{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app{max-width:1500px}
+@media(min-width:600px) and (min-height:600px){dialog{width:min(88vw,680px);padding:26px;font-size:19px}dialog h1{font-size:54px}dialog h2{font-size:38px}dialog h3{font-size:22px;margin-top:20px}dialog .go,dialog .alt,.pick button,dialog input{min-height:58px;font-size:20px}dialog table{font-size:19px}dialog small,.mini{font-size:16px}.hero{margin:-26px -26px 18px}}
 /* Amit minden játék használ: „Te jössz” jelzés, visszavágó lista, figyelmeztetések */
 #jel{position:fixed;left:50%;top:70px;z-index:20;transform:translate(-50%,-160px);padding:12px 26px;border-radius:14px;background:#ffc93d;color:#1d1410;font-size:26px;font-weight:800;box-shadow:0 6px 22px #0007;pointer-events:none;white-space:nowrap}
 #jel.be{animation:jel 1.7s ease-out}@keyframes jel{0%{transform:translate(-50%,-160px)}14%,78%{transform:translate(-50%,0)}100%{transform:translate(-50%,-160px)}}

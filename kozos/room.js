@@ -2,7 +2,7 @@
 // Mindig egyvalaki írja a közös állást: az, aki épp lép, robotnál pedig az utolsó emberi lépő telefonja (runner).
 // Minden állásnak sorszáma van (seq), a nagyobb nyer, így kapcsolatszakadás után is egyezik mindenkinél.
 window.Room = X => {
-const VER = 3, V = 2; // VER: a kód változata, minden kiadásnál eggyel nő; V: a közös állás formátuma
+const VER = 4, V = 2; // VER: a kód változata, minden kiadásnál eggyel nő; V: a közös állás formátuma
 const LOST = 25000, SUB = 60000; // ennyi idő után „nincs itt”, illetve lép helyette magától a robot
 const $ = i => document.getElementById(i), ABC = 'ABCDEFGHJKLMNPRSTUVXYZ';
 const rid = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => ABC[x % ABC.length]).join('');

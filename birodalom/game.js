@@ -22,7 +22,7 @@ function supply(o={}){
   return `<div id="king">${G.kingdom.map(pile).join('')}</div><div id="base">${E.BASE.map(pile).join('')}</div>`;
 }
 function fit(){ // sok lapnál a kéz lapjai egymásra csúsznak
-  const h=$('hand'),l=[...h.children];if(l.length<2)return;const w=l[0].offsetWidth,m=Math.max(30-w,Math.min(6,(h.clientWidth-14-w)/(l.length-1)-w));l.slice(1).forEach(x=>x.style.marginLeft=m+'px');
+  const h=$('hand'),l=[...h.children];if(l.length<2)return;if(getComputedStyle(h).flexWrap==='wrap'){l.forEach(x=>x.style.marginLeft='');return}const w=l[0].offsetWidth,m=Math.max(30-w,Math.min(6,(h.clientWidth-14-w)/(l.length-1)-w));l.slice(1).forEach(x=>x.style.marginLeft=m+'px');
 }
 function draw(){
   top();const hid=hidden(),act=mine(),a=act?G.ask:null,p=me(),cur=G.p[G.cur],my=act&&!a&&G.cur===seat(),over=G.phase==='over';
