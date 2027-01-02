@@ -61,3 +61,8 @@ dialog table{width:100%;border-collapse:collapse;font-size:15px}dialog td,dialog
 @media(orientation:landscape) and (max-height:480px){#app{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 350px}#top{grid-column:1/3;padding:3px 8px}#top button{min-height:38px;font-size:13px}#top button b{font-size:17px}#desk{align-content:center;gap:4px;padding:4px 8px}#shop button{height:74px;flex-direction:column}#shop i{height:19px;font-size:15px}#shop svg.tile{width:34px;height:34px;margin:1px auto 0}#shop small{font-size:12px}.cards{height:43px;padding-top:3px}.card{width:36px;height:39px;font-size:18px;gap:1px}.cur{width:9px;height:9px}.bt{width:38px;height:38px}#msg{height:38px;font-size:14px;line-height:1.1}#msg small{font-size:12px;-webkit-line-clamp:1}#act{height:42px}.go,.alt{min-height:42px;font-size:16px}#res button{width:42px;height:42px}}
 /* Alacsony telefon állva */
 @media(orientation:portrait) and (max-height:600px){#shop button{height:84px}#shop svg.tile{width:40px;height:40px;margin:2px auto 0}#msg{height:44px}#msg small{-webkit-line-clamp:1}#desk{gap:4px;padding:4px 8px}}
+
+/* Minden játékosnak saját színe van, ez a csík mutatja a tábláján */
+#top [data-p]{box-shadow:inset 0 -5px 0 var(--c)}#top [data-p].on{box-shadow:none}
+/* A tartalék saját sávot kap, hogy ne takarjon el választható mezőt */
+#land:has(#res)>svg{width:calc(100% - 62px)}@media(min-width:600px) and (min-height:481px){#land:has(#res)>svg{width:calc(100% - 96px)}}

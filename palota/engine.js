@@ -126,13 +126,14 @@ const after=G=>{if(G.bought.length)G.phase='place';else if(G.fin)nextFin(G);else
 const takeOk=(G,ix)=>ix.length>0&&ix.every(i=>G.coins[i])&&(ix.length===1||sum(ix.map(i=>G.coins[i].v))<=5);
 function take(G,ix){
   if(G.phase!=='act'||!takeOk(G,ix))return false;
-  const p=G.p[G.turn],cs=ix.map(i=>G.coins[i]);ix.forEach(i=>G.coins[i]=null);p.hand.push(...cs);
+  const p=G.p[G.turn],cs=ix.map(i=>G.coins[i]);ix.forEach(i=>G.coins[i]=null);cs.forEach(c=>c.k=1);p.hand.push(...cs); // k: nyíltan felvett pénz, a többiek is látták
+ 
   say(G,G.turn,`pénzt vett fel: ${cs.map(c=>c.v).join(' + ')}`);after(G);return true;
 }
 function buy(G,s,ids){
   const p=G.p[G.turn],t=G.shop[s],cs=p.hand.filter(c=>ids.includes(c.id)),pay=sum(cs.map(c=>c.v));
   if(G.phase!=='act'||!t||cs.length!==ids.length||cs.some(c=>c.c!==s)||pay<t.cost)return false;
-  p.hand=p.hand.filter(c=>!ids.includes(c.id));G.disc.push(...cs);G.shop[s]=null;G.bought.push(t);
+  p.hand=p.hand.filter(c=>!ids.includes(c.id));cs.forEach(c=>delete c.k);G.disc.push(...cs);G.shop[s]=null;G.bought.push(t);
   p.buys=(p.buys||0)+1;if(pay===t.cost)p.exact=(p.exact||0)+1; // a visszatekintéshez
   say(G,G.turn,`megvette: ${TYPES[t.t].toLowerCase()} (${t.cost})${pay===t.cost?', pontosan fizetett':''}`);
   if(pay>t.cost)after(G);return true;

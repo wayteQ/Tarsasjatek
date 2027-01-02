@@ -4,13 +4,14 @@ Mappák
   index.html     játékválasztó kezdőlap, ezt kell megnyitni
   palota/        Palotaépítő
   metro/         Metróépítő
-  birodalom/     Birodalomépítő (rajzok.js: a lapok képei)
-  kozos/         amit minden játék használ: online kapcsolat (net.js), szoba és visszavágó (room.js),
+  birodalom/     Birodalomépítő (lapok.js: a lapok adatai és szövegei, rajzok.js: a képeik)
+  kozos/         amit minden játék használ: online kapcsolat (net.js), szoba, visszavágó és reakciók (room.js),
                  „Te jössz” jelzés (jelzes.js, kozos.css), közvetítők címe (config.js),
                  MQTT.js könyvtár (mqtt.min.js, MIT licenc, github.com/mqttjs/MQTT.js)
   manifest.webmanifest, sw.js, icon-*.png   telefonra telepítés és internet nélküli játék
 
-  Egy játék mappájában: index.html a váz, style.css a kinézet, engine.js a szabályok és a robotok,
+  Egy játék mappájában: index.html a váz, style.css a kinézet, engine.js a szabályok és az egyszerűbb robotok,
+  robot.js a nehéz robot (Palotaépítő, Metróépítő),
   game.js a kezelőfelület. A játékok nem nyúlnak egymás fájljaihoz.
   Ha módosítod a kódot, a kozos/room.js elején növeld eggyel a VER számot: így szól a játék,
   ha valakinél még a régi változat van nyitva.

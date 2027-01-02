@@ -2,7 +2,7 @@
 // Mindig egyvalaki írja a közös állást: az, aki épp lép, robotnál pedig az utolsó emberi lépő telefonja (runner).
 // Minden állásnak sorszáma van (seq), a nagyobb nyer, így kapcsolatszakadás után is egyezik mindenkinél.
 window.Room = X => {
-const VER = 4, V = 2; // VER: a kód változata, minden kiadásnál eggyel nő; V: a közös állás formátuma
+const VER = 7, V = 2; // VER: a kód változata, minden kiadásnál eggyel nő; V: a közös állás formátuma
 const LOST = 25000, SUB = 60000; // ennyi idő után „nincs itt”, illetve lép helyette magától a robot
 const $ = i => document.getElementById(i), ABC = 'ABCDEFGHJKLMNPRSTUVXYZ';
 const rid = n => Array.from(crypto.getRandomValues(new Uint32Array(n)), x => ABC[x % ABC.length]).join('');
@@ -64,6 +64,7 @@ function heard(m) {
   if (m.t === 'bye') { on.ping[m.id] = 1; on.left[m.id] = 1; } else { on.ping[m.id] = Date.now(); delete on.left[m.id]; }
   if (m.t === 'ping') on.rd[m.id] = String(m.rd || '');
   if (m.t === 'drop' && typeof m.who === 'string') { on.left[m.who] = 1; if (m.who === on.id) { on.rdy = ''; hello(); } }
+  if (m.t === 'rx') return rxHeard(m);
   rematchCheck();
   if (!R || queue.length) return;
   if (R.phase === 'lobby' && isHost()) {
@@ -78,6 +79,40 @@ function heard(m) {
   if (m.t === 'seat' && R.phase === 'play' && G && G.phase !== 'over' && (G.p[G.turn].bot ? R.runner : G.p[G.turn].id) === on.id) sitBack(m.id);
 }
 const askIn = () => { if (on?.R?.phase === 'lobby' && !inRoom()) Net.msg({t: 'join', id: on.id, name: on.name, ver: VER}); };
+
+// ---- Reakciók ----
+const RX = [['⏳', 'Siess!'], ['😡', 'Dühös'], ['😂', 'Nevetek'], ['👏', 'Taps'], ['😱', 'Döbbenet'], ['😢', 'Szomorú']];
+const rxBtns = () => RX.map(([e, n], k) => `<button class="rxb" data-rx="${k}" aria-label="${n}">${e}</button>`).join('');
+const msgBox = $('msg'), mr = document.createElement('div'); mr.id = 'mr'; msgBox.replaceWith(mr); mr.append(msgBox);
+let rxT = 0, rxSent = 0; const rxGot = {};
+const rxOn = () => !!on && on.R?.phase === 'play' && mi() >= 0 && !!Jel.cfg.reak;
+function rxClose() { clearTimeout(rxT); $('rxs')?.remove(); $('rx')?.setAttribute('aria-expanded', 'false'); }
+function rxShow() { // a gomb csak online játék közben látszik
+  const y = rxOn(); if (mr.classList.contains('rx') === y) return; mr.classList.toggle('rx', y); rxClose(); $('rx')?.remove();
+  if (y) mr.insertAdjacentHTML('beforeend', '<button id="rx" aria-label="Reakció küldése" aria-expanded="false"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"><circle cx="15" cy="15" r="12"/><path d="M9.500 17.500q5.500 7 11 0M11 11v1M19 11v1"/></svg></button>');
+}
+function rxPop(i, k) { // buborék a küldő táblája alatt, nyitott ablaknál annak a tetején
+  const tile = $('p' + i), d = document.createElement('div'); if (!tile || !X.G?.p[i]) return;
+  document.querySelectorAll(`.rxp[data-i="${i}"]`).forEach(e => e.remove());
+  d.className = 'rxp'; d.dataset.i = i; d.setAttribute('role', 'status'); d.style.setProperty('--c', getComputedStyle(tile).getPropertyValue('--c')); d.innerHTML = `<b>${RX[k][0]}</b>${X.G.p[i].name}`;
+  (dlg.open ? dlg : document.body).append(d);
+  const r = tile.getBoundingClientRect(), w = d.offsetWidth; d.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; 
+  let y = r.bottom + 6; const x = d.offsetLeft, h = d.offsetHeight; // ha a szomszédé már ott van, alá kerül
+  for (const e of [...document.querySelectorAll('.rxp')].filter(e => e !== d).sort((a, b) => a.offsetTop - b.offsetTop)) if (e.offsetLeft < x + w && e.offsetLeft + e.offsetWidth > x && e.offsetTop < y + h && e.offsetTop + e.offsetHeight > y) y = e.offsetTop + e.offsetHeight + 4;
+  d.style.top = Math.max(4, Math.min(y, innerHeight - h - 4)) + 'px';
+  setTimeout(() => d.remove(), 2800);
+}
+function rxSend(k) {
+  rxClose(); if (!rxOn() || !RX[k] || !Net.online() || Date.now() - rxSent < 1200) return;
+  rxSent = Date.now(); Net.msg({t: 'rx', id: on.id, k, ver: VER}); rxPop(mi(), k);
+}
+function rxHeard(m) { const i = X.G ? X.G.p.findIndex(p => p.id === m.id) : -1; if (i < 0 || !rxOn() || document.hidden || !Number.isInteger(m.k) || !RX[m.k] || Date.now() - (rxGot[m.id] || 0) < 700) return; rxGot[m.id] = Date.now(); rxPop(i, m.k); }
+mr.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (b?.dataset.rx) return rxSend(+b.dataset.rx);
+  if (b?.id === 'rx') { mr.insertAdjacentHTML('beforeend', `<div id="rxs">${rxBtns()}</div>`); b.setAttribute('aria-expanded', 'true'); rxT = setTimeout(rxClose, 7000); }
+});
+addEventListener('pointerdown', e => { if ($('rxs') && !e.target.closest('#rxs')) rxClose(); }, true);
+setInterval(rxShow, 400);
 
 // ---- Régi változat ----
 function older(id) { // null: nálam régi, különben a másik játékos azonosítója
@@ -147,7 +182,7 @@ function again() {
   const others = wait.filter(p => p.id !== on.id && here(p.id));
   const st = p => on.left[p.id] ? ['off', 'kilépett'] : !here(p.id) ? ['off', 'nincs kapcsolat'] : ready(p.id) ? ['ok', 'kész'] : ['', 'még nem jelzett'];
   const head = on.cd ? `Indul a visszavágó: ${Math.max(1, Math.ceil((on.cd - Date.now()) / 1000))}` : !enough(s) ? 'A többiek kiléptek, visszavágóhoz legalább ketten kelletek.' : ready(on.id) ? (others.length ? `Várjuk: ${others.map(p => p.name).join(', ')}` : lost.length ? `${lost.map(p => p.name).join(', ')} telefonja nem elérhető.` : 'Mindenki kész.') : 'Jöhet a visszavágó?';
-  return `<h3>${head}</h3>${l.map(p => `<div class="mem"><i class="${st(p)[0]}"></i>${p.name}${p.id === on.id ? ' (te)' : ''}<small>${w[p.id] ? w[p.id] + ' győzelem, ' : ''}${st(p)[1]}</small></div>`).join('')}
+  return `${Jel.cfg.reak ? `<div class="rxr">${rxBtns()}</div>` : ''}<h3>${head}</h3>${l.map(p => `<div class="mem"><i class="${st(p)[0]}"></i>${p.name}${p.id === on.id ? ' (te)' : ''}<small>${w[p.id] ? w[p.id] + ' győzelem, ' : ''}${st(p)[1]}</small></div>`).join('')}
 ${enough(s) ? `<button class="go" id="r-ready">${ready(on.id) ? 'Mégsem állok készen' : 'Visszavágó, kész vagyok'}</button>` : ''}${ready(on.id) && lost.length && !others.length && enough(s.filter(p => here(p.id))) ? '<button class="alt" id="r-drop">Folytatjuk nélküle</button>' : ''}<button class="alt" id="r-lobby">Vissza a várószobába</button><button class="alt" id="d-leave">Kilépek</button>`;
 }
 let shown = '';
@@ -199,7 +234,7 @@ const pickR = (n, l) => `<div class="pick">${l.map(([v, s]) => `<button data-q="
 function showLobby() {
   const R = on.R, n = R.members.length, h = isHost(), host = R.members.find(m => m.id === R.host), y = dlg.scrollTop, bots = X.rob.map((_, i) => i).concat(X.rob.length).filter(x => x + n <= X.max);
   X.open(`<h2>Szoba</h2><div class="code">${esc(on.code)}</div>${oldHtml()}<button class="alt" id="o-share">${on.copied ? 'A link a vágólapon van' : 'Meghívó küldése'}</button><h3>Játékosok</h3>${mems(R.members)}
-${h ? `${X.rob.length ? `<h3>Robotok</h3>${pickR('fbots', bots.map(x => [x, x || 'Egy sem']))}${R.fbots ? `<h3>Milyen erősek a robotok?</h3>${pickR('level', [['easy', 'Könnyű'], ['hard', 'Nehéz']])}` : ''}` : ''}${X.lobby ? X.lobby(R, pickR) : ''}<button class="go" id="o-start"${n < 2 ? ' disabled' : ''}>${n < 2 ? 'Várjuk a többieket' : 'Játék indítása'}</button>` : `<p>${R.fbots ? `Veletek játszik ${R.fbots} robot. ` : ''}${X.note ? X.note(R) : ''}Várjuk, hogy ${host?.name || 'a házigazda'} elindítsa a játékot.</p>`}<button class="alt" id="d-leave">Kilépés a szobából</button>`, 1); dlg.scrollTop = y;
+${h ? `${X.rob.length ? `<h3>Robotok</h3>${pickR('fbots', bots.map(x => [x, x || 'Egy sem']))}${R.fbots ? `<h3>Milyen erősek a robotok?</h3>${pickR('level', [['easy', 'Könnyű'], ['mid', 'Közepes'], ['hard', 'Nehéz']])}` : ''}` : ''}${X.lobby ? X.lobby(R, pickR) : ''}<button class="go" id="o-start"${n < 2 ? ' disabled' : ''}>${n < 2 ? 'Várjuk a többieket' : 'Játék indítása'}</button>` : `<p>${R.fbots ? `Veletek játszik ${R.fbots} robot. ` : ''}${X.note ? X.note(R) : ''}Várjuk, hogy ${host?.name || 'a házigazda'} elindítsa a játékot.</p>`}<button class="alt" id="d-leave">Kilépés a szobából</button>`, 1); dlg.scrollTop = y;
 }
 const menuHtml = () => `<div class="code">${esc(on.code)}</div>${mems(X.G.p.filter(p => p.id))}`;
 function click(b) {
@@ -212,6 +247,7 @@ function click(b) {
     return true;
   }
   if (!on) return false;
+  if (b.dataset.rx) { rxSend(+b.dataset.rx); return true; }
   if (b.id === 'd-leave') { leave(); return true; }
   if (b.id === 'r-fresh') { fresh(); return true; }
   if (b.id === 'r-ready') { on.rdy = ready(on.id) ? '' : X.G.gid; hello(); rematchCheck(); return true; }

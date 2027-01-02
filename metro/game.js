@@ -85,23 +85,29 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms*(opt.speed==='fast'?.35:1)));
 // Egy lépés bemutatása: o a lépés előtti állás, G már az új
 async function reveal(o){
   const my=++run,p=G.p[o.turn],fresh=G.ln-o.ln>0?G.log.slice(-Math.min(G.log.length,G.ln-o.ln)):[],done=Object.keys(G.fin).filter(s=>!o.fin[s]).map(Number);
-  top();$('land').innerHTML=board(G,{pop:G.n>o.n?G.last:null,flash:done});
+  document.body.classList.remove('enyem');top();$('land').innerHTML=board(G,{pop:G.n>o.n?G.last:null,flash:done});
   $('msg').innerHTML=`<span><b>${p.name}</b> ${fresh.map(l=>l.text).join(', ')}</span>`;$('act').innerHTML='<button class="go" disabled>…</button>';
   G.p.forEach((q,i)=>q.score>o.p[i].score&&$('p'+i).classList.add('got'));
   await wait(done.length?2300+500*Math.min(3,done.length-1):G.n>o.n?1000:600);return my===run;
 }
+let brain=0;
 async function botStep(){
   if(!isBot(G.turn))return loop();
   if(RM.online&&!Net.online()){timer=setTimeout(loop,1500);return} // kapcsolat nélkül a robotok megvárják a többieket
-  const o=JSON.parse(JSON.stringify(G));busy=true;E.botMove(G);RM.push(); // a lépés azonnal mentődik, utána csak megmutatjuk
+  let plan=null;
+  if(G.level==='hard'){ // a nehéz robot előbb gondolkodik; ha közben megváltozott az állás vagy ablak nyílt, újrakezdi
+    const my=++brain,was=JSON.stringify(G);plan=await Robot.decide(G,opt.speed==='fast'?600:1100,()=>my===brain);
+    if(my!==brain)return;if(!G||busy||RM.wait||$('dlg').open||JSON.stringify(G)!==was)return loop();
+  }
+  const o=JSON.parse(JSON.stringify(G));busy=true;if(plan)Robot.apply(G,plan);else E.botMove(G);RM.push(); // a lépés azonnal mentődik, utána csak megmutatjuk
   if(await reveal(o)){busy=false;next()}
 }
 function next(){reset();save();draw();loop()}
 function loop(){
-  clearTimeout(timer);if(RM.gate())return;
+  clearTimeout(timer);brain++;if(RM.gate())return;
   if(!G||busy||RM.wait||$('dlg').open)return;
   if(G.phase==='over'){Jel.my(false);record();if(!ended)showEnd();return}
-  Jel.my(mine(),RM.online,fam());
+  Jel.my(mine(),RM.online,fam(),COL[G.turn].slice(1));
   if(isBot(G.turn))timer=setTimeout(botStep,RM.botDelay(450*(opt.speed==='fast'?.35:1)));
   else if(hidden())showPass();
 }
@@ -112,18 +118,18 @@ $('dlg').addEventListener('close',()=>{if(!G&&!RM.online)return start();loop()})
 $('dlg').addEventListener('cancel',e=>{if(!G||$('dlg').dataset.must||hidden()&&!isBot(G.turn))e.preventDefault()});
 function showPass(){const n=news(),p=G.p[G.turn];open(`<div class="pass"><p>Add tovább a telefont neki:</p><h2>${p.name}</h2></div>${n.length?`<h3>Mióta legutóbb nálad volt</h3>${n.map(x=>`<p>${x}</p>`).join('')}`:''}<button class="go" id="d-pass">Én vagyok ${p.name}</button><button class="alt" id="d-new">Új játék</button>`)}
 // ---- Eredmények: ezen az eszközön tárolva ----
-let stat=[];try{stat=JSON.parse(localStorage.getItem(SK))||[]}catch{}
+let stat=[];try{stat=JSON.parse(localStorage.getItem(SK))||[];for(const a of stat)if(!a.lv){a.lv=2;if(a.level==='hard')a.level='mid'}}catch{} // a régi nehéz szint ma a közepes
 stat=Array.isArray(stat)?stat.filter(g=>g&&Array.isArray(g.p)&&g.p.length):[];
 const lines=i=>Object.entries(G.fin).filter(([s])=>G.own[s]===i).map(([s,f])=>({s:+s,...f})).sort((a,b)=>b.v-a.v);
 function record(){
   if(G.saved)return;G.saved=true;
-  stat.push({at:Date.now(),fam:fam()||RM.online,level:G.level,p:G.p.map((p,i)=>({n:p.name,bot:!!p.bot,s:p.score,l:lines(i)[0]?.v||0}))});
+  stat.push({at:Date.now(),fam:fam()||RM.online,level:G.level,lv:2,p:G.p.map((p,i)=>({n:p.name,bot:!!p.bot,s:p.score,l:lines(i)[0]?.v||0}))});
   try{localStorage.setItem(SK,JSON.stringify(stat.slice(-400)))}catch{}save();
 }
 const won=(g,x)=>g.p.every(q=>q===x||q.s<x.s);
 function showStats(){
   const row=(n,l)=>`<tr><th>${esc(n)}</th><td><b>${l.length}</b></td><td><b>${l.filter(a=>won(...a)).length}</b></td><td><b>${Math.max(...l.map(a=>+a[1].s||0))}</b></td></tr>`,all=stat.flatMap(g=>g.p.filter(x=>!x.bot).map(x=>[g,x]));
-  const head='<thead><tr><th></th><th>Parti</th><th>Győzelem</th><th>Legjobb</th></tr></thead>',solo=[['easy','Könnyű'],['hard','Nehéz']].map(([l,n])=>[n,all.filter(a=>!a[0].fam&&a[0].level===l)]).filter(a=>a[1].length);
+  const head='<thead><tr><th></th><th>Parti</th><th>Győzelem</th><th>Legjobb</th></tr></thead>',solo=[['easy','Könnyű'],['mid','Közepes'],['hard','Nehéz']].map(([l,n])=>[n,all.filter(a=>!a[0].fam&&a[0].level===l)]).filter(a=>a[1].length);
   const f=all.filter(a=>a[0].fam),names=[...new Set(f.map(a=>a[1].n))].map(n=>[n,f.filter(a=>a[1].n===n)]).sort((a,b)=>b[1].filter(x=>won(...x)).length-a[1].filter(x=>won(...x)).length);
   const best=k=>all.reduce((a,b)=>!a||+b[1][k]>+a[1][k]?b:a,null),bs=best('s'),bl=best('l');
   open(`<h2>Eredmények</h2>${!all.length?'<p>Még nincs befejezett parti. Az első végeredmény itt fog megjelenni.</p>':`<div class="rank"><span>Legtöbb pont (${esc(bs[1].n)})</span><b>${+bs[1].s}</b></div><div class="rank"><span>Legtöbbet érő vonal (${esc(bl[1].n)})</span><b>${+bl[1].l}</b></div>${solo.length?`<h3>Egyedül, robotok ellen</h3><table>${head}<tbody>${solo.map(a=>row(...a)).join('')}</tbody></table>`:''}${names.length?`<h3>Családi és online partik</h3><table>${head}<tbody>${names.map(a=>row(...a)).join('')}</tbody></table>`:''}<h3>Legutóbbi partik</h3>${stat.slice(-10).reverse().map(g=>`<p><b>${new Date(+g.at).toLocaleDateString('hu-HU',{month:'short',day:'numeric'})}</b> ${[...g.p].sort((a,b)=>b.s-a.s).map(x=>`${esc(x.n)} ${+x.s}`).join(', ')}</p>`).join('')}`}<button class="go" id="${G?'d-close':'d-back'}">Vissza</button>`);
@@ -144,7 +150,7 @@ const HANDS=[[1,'1'],[2,'2'],[3,'3']],FREE=[[0,'Nem'],[1,'Igen']];
 const DEMO={fin:{},own:Array(33).fill(-1),b:{'7,0':{t:'3715'},'6,0':{t:'5731'},'5,0':{t:'3751'},'4,0':{t:'5173'},'3,0':{t:'3517'},'2,0':{t:'5713'},'1,0':{t:'5371'},'0,0':{t:'3715'},'6,1':{t:'3571'},'5,1':{t:'7513'},'4,1':{t:'5317'},'3,1':{t:'7531'},'2,1':{t:'3175'}}};E.OWN[4].forEach((l,i)=>l.forEach(s=>DEMO.own[s]=i));
 function start(){
   const o=opt,rob=[0,1,2,3,4].filter(n=>n+o.humans<=MAX);
-  open(`<div class="hero">${board(DEMO,{crop:'20 -36 440 156'})}</div><h1>Metróépítő</h1><p>Kösd össze az állomásaidat minél hosszabb, kanyargós vonalakkal, és vágd rövidre a többiekét.</p>${pick('mode',[['solo','Egyedül'],['fam','Családi'],['online','Online']])}${o.mode==='online'?RM.form():(o.mode==='solo'?`<h3>Hány robot ellen?</h3>${pick('bots',[1,2,3,4,5].map(n=>[n,n]))}`:`<h3>Hányan játszotok?</h3>${pick('humans',[2,3,4,5,6].map(n=>[n,n]))}<div class="names">${Array.from({length:o.humans},(_,i)=>`<input id="n${i}" data-n="${i}" maxlength="10" autocomplete="off" placeholder="${i+1}. játékos" aria-label="${i+1}. játékos neve" value="${esc(o.names[i]||'')}">`).join('')}</div>${rob.length>1?`<h3>Hány robot játsszon veletek?</h3>${pick('fbots',rob.map(n=>[n,n||'Nem kell']))}`:''}<h3>Láthatjátok egymás lapkáját?</h3>${pick('open',[[0,'Nem, titkos'],[1,'Igen']])}`)}${o.mode==='online'?'':(o.mode==='solo'||o.fbots?`<h3>Milyen erősek a robotok?</h3>${pick('level',[['easy','Könnyű'],['hard','Nehéz']])}`:'')+`<details${o.adv?' open':''}><summary>Játékváltozatok</summary><h3>Hány lapka legyen kézben?</h3>${pick('hand',HANDS)}<h3>Elforgathatók a lapkák?</h3>${pick('free',FREE)}</details><button class="go" id="d-start">Játék indítása</button>`}<button class="alt" id="d-stat">Eredmények</button><button class="alt" id="d-rules">Szabályok</button><button class="alt" id="d-home">Másik játék</button>${G?'<button class="alt" id="d-close">Vissza a játékhoz</button>':''}`);
+  open(`<div class="hero">${board(DEMO,{crop:'20 -36 440 156'})}</div><h1>Metróépítő</h1><p>Kösd össze az állomásaidat minél hosszabb, kanyargós vonalakkal, és vágd rövidre a többiekét.</p>${pick('mode',[['solo','Egyedül'],['fam','Családi'],['online','Online']])}${o.mode==='online'?RM.form():(o.mode==='solo'?`<h3>Hány robot ellen?</h3>${pick('bots',[1,2,3,4,5].map(n=>[n,n]))}`:`<h3>Hányan játszotok?</h3>${pick('humans',[2,3,4,5,6].map(n=>[n,n]))}<div class="names">${Array.from({length:o.humans},(_,i)=>`<input id="n${i}" data-n="${i}" maxlength="10" autocomplete="off" placeholder="${i+1}. játékos" aria-label="${i+1}. játékos neve" value="${esc(o.names[i]||'')}">`).join('')}</div>${rob.length>1?`<h3>Hány robot játsszon veletek?</h3>${pick('fbots',rob.map(n=>[n,n||'Nem kell']))}`:''}<h3>Láthatjátok egymás lapkáját?</h3>${pick('open',[[0,'Nem, titkos'],[1,'Igen']])}`)}${o.mode==='online'?'':(o.mode==='solo'||o.fbots?`<h3>Milyen erősek a robotok?</h3>${pick('level',[['easy','Könnyű'],['mid','Közepes'],['hard','Nehéz']])}`:'')+`<details${o.adv?' open':''}><summary>Játékváltozatok</summary><h3>Hány lapka legyen kézben?</h3>${pick('hand',HANDS)}<h3>Elforgathatók a lapkák?</h3>${pick('free',FREE)}</details><button class="go" id="d-start">Játék indítása</button>`}<button class="alt" id="d-stat">Eredmények</button><button class="alt" id="d-rules">Szabályok</button><button class="alt" id="d-home">Másik játék</button>${G?'<button class="alt" id="d-close">Vissza a játékhoz</button>':''}`);
 }
 function rules(){open(`<h2>Így játssz</h2><h3>A cél</h3><p>A tábla szélén a te színeddel jelölt állomásokról indulnak a vonalaid. Minél több lapkán halad át egy vonal, mielőtt állomásra ér, annál többet kapsz érte.</p>
 <h3>A köröd</h3><p>Leteszed a kezedben lévő lapkát, majd húzol egy újat. Ha nem tetszik, választhatod a „Mást húzok” gombot, de akkor a frissen húzott lapkát mindenképp le kell tenned, a régi pedig nálad marad.</p>
